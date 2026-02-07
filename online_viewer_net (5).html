@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUNNY XE SABA | RED CYBERNETICS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --theme-red: #ff073a;
+            --theme-dark-red: #990000;
+            --bg-main: #030305;
+            --card-bg: rgba(20, 0, 5, 0.9);
+            --text-muted: #aaaaaa;
+            --text-main: #ffffff;
+        }
+
+        .light-mode {
+            --bg-main: #ffffff;
+            --card-bg: #f0f0f0;
+            --text-main: #000000;
+            --text-muted: #444444;
+        }
+
+        body {
+            margin: 0; padding: 20px 15px; background-color: var(--bg-main);
+            color: var(--text-main); font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; transition: 0.3s;
+        }
+
+        .top-controls {
+            width: 100%; max-width: 500px; display: flex; justify-content: flex-end; margin-bottom: 10px;
+        }
+        .control-btn {
+            background: transparent; border: 1px solid var(--theme-red); color: var(--theme-red);
+            padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; text-decoration: none;
+        }
+
+        #particle-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.4; }
+        .app-wrapper { width: 100%; max-width: 500px; z-index: 1; flex: 1; }
+
+        .header { text-align: center; margin-bottom: 35px; border-bottom: 2px solid var(--theme-red); padding-bottom: 20px; }
+        .main-logo { font-size: 3.5rem; color: var(--theme-red); filter: drop-shadow(0 0 15px rgba(255, 7, 58, 0.5)); }
+        h1 { margin: 10px 0 5px 0; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-main); }
+
+        .search-panel { background: var(--card-bg); border: 1px solid var(--theme-dark-red); border-radius: 12px; padding: 25px 20px; }
+        .input-group { border-bottom: 2px solid var(--theme-dark-red); margin-bottom: 20px; }
+        input { width: 100%; background: transparent; border: none; padding: 15px 10px; color: var(--theme-red); font-size: 1.1rem; text-align: center; }
+        .btn-execute { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--theme-dark-red), var(--theme-red)); border: none; color: #fff; font-weight: 700; text-transform: uppercase; border-radius: 6px; cursor: pointer; }
+
+        .wa-box-container {
+            width: 100%; margin-top: 20px;
+        }
+        .wa-box {
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(37, 211, 102, 0.1); border: 1px solid #25D366;
+            padding: 15px; text-decoration: none; border-radius: 8px;
+            clip-path: polygon(2% 0%, 100% 0%, 98% 100%, 0% 100%);
+        }
+        .wa-box i { color: #25D366; font-size: 1.5rem; margin-right: 12px; }
+        .wa-box span { color: #fff; font-weight: bold; font-size: 0.9rem; }
+        .light-mode .wa-box span { color: #000; }
+
+        .result-card { background: var(--card-bg); border-top: 4px solid var(--theme-red); border-radius: 8px; margin-top: 20px; overflow: hidden; }
+        .rc-header { background: rgba(255, 7, 58, 0.1); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; }
+        .verified-badge { color: #00ff66; font-weight: bold; }
+        .data-row { display: flex; align-items: center; padding: 12px 20px; border-bottom: 1px dashed rgba(255, 7, 58, 0.2); }
+        .lbl { font-size: 0.65rem; color: var(--text-muted); display: block; }
+        .val { font-size: 0.95rem; color: var(--text-main); font-weight: 600; }
+        .btn-pdf { width: 100%; padding: 12px; background: #111; border: none; color: #fff; font-size: 0.75rem; cursor: pointer; border-top: 1px solid var(--theme-dark-red); font-weight: bold; }
+
+        .footer { width: 100%; text-align: center; padding: 20px 0; margin-top: 40px; border-top: 1px solid rgba(255,7,58,0.1); }
+        .footer-text { font-size: 0.75rem; color: var(--text-muted); }
+        .footer-text b { color: var(--theme-red); }
+    </style>
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="top-controls">
+        <button onclick="document.body.classList.toggle('light-mode')" class="control-btn"><i class="fas fa-adjust"></i> MODE</button>
+    </div>
+
+    <div class="app-wrapper">
+        <div class="header">
+            <div class="main-logo"><i class="fas fa-user-secret"></i></div>
+            <h1>BUNNY XE SABA</h1>
+        </div>
+
+        <div class="search-panel">
+            <div class="input-group">
+                <input type="number" id="target" placeholder="ENTER MOBILE / CNIC">
+            </div>
+            <button class="btn-execute" onclick="fetchData()">INITIATE SCAN</button>
+        </div>
+
+        <div class="wa-box-container">
+            <a href="https://whatsapp.com/channel/0029Vb7Bq2bHFxOvNHbsVM05" target="_blank" class="wa-box">
+                <i class="fab fa-whatsapp"></i>
+                <span>JOIN WHATSAPP COMMUNITY</span>
+            </a>
+        </div>
+
+        <div id="results-area"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-text">POWERED BY <b>BUNNY XE SABA</b></div>
+    </footer>
+
+    <script>
+        const API_URL = "https://sim.f-a-k.workers.dev/?q=";
+
+        async function fetchData() {
+            const query = document.getElementById('target').value.trim();
+            const resArea = document.getElementById('results-area');
+            if(query.length < 3) return;
+            resArea.innerHTML = '<div style="text-align:center; padding:20px;">Scanning...</div>';
+            
+            try {
+                const res = await fetch(API_URL + query);
+                const json = await res.json();
+                if(json.status === 'success') { renderCards(json.data); } 
+                else { resArea.innerHTML = '<div style="color:red; text-align:center; padding:20px;">NOT FOUND</div>'; }
+            } catch (e) { resArea.innerHTML = 'Error'; }
+        }
+
+        function renderCards(data) {
+            let records = Array.isArray(data) ? data : [data];
+            let html = '';
+            records.forEach((rec, idx) => {
+                const cardId = `rec-${idx}`;
+                html += `<div class="result-card" id="${cardId}"><div class="rc-header"><span>RECORD #${idx+1}</span><span class="verified-badge"><i class="fas fa-check-circle"></i> VERIFIED</span></div><div class="rc-body">`;
+                for (let [k, v] of Object.entries(rec)) {
+                    if(['response_code', 'credit'].includes(k)) continue;
+                    html += `<div class="data-row"><div><span class="lbl">${k.toUpperCase()}</span><span class="val">${v}</span></div></div>`;
+                }
+                html += `</div><button class="btn-pdf" onclick="savePDF('${cardId}')">SAVE AS PDF</button></div>`;
+            });
+            document.getElementById('results-area').innerHTML = html;
+        }
+
+        function savePDF(id) {
+            const element = document.getElementById(id);
+            const btn = element.querySelector('.btn-pdf');
+            btn.style.display = 'none';
+            const opt = {
+                margin: 5, filename: 'Bunny_Record.pdf', image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 3, backgroundColor: getComputedStyle(document.body).getPropertyValue('--bg-main') },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().from(element).set(opt).save().then(() => { btn.style.display = 'block'; });
+        }
+
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let pts = [];
+        class P {
+            constructor(){ this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.vx=(Math.random()-0.5)*0.5; this.vy=(Math.random()-0.5)*0.5; }
+            upd(){ 
+                this.x+=this.vx; this.y+=this.vy; 
+                if(this.x<0||this.x>canvas.width)this.vx*=-1; if(this.y<0||this.y>canvas.height)this.vy*=-1;
+                ctx.fillStyle='#ff073a'; ctx.beginPath(); ctx.arc(this.x,this.y,1,0,Math.PI*2); ctx.fill();
+            }
+        }
+        for(let i=0;i<40;i++) pts.push(new P());
+        function anim(){ ctx.clearRect(0,0,canvas.width,canvas.height); pts.forEach(p=>p.upd()); requestAnimationFrame(anim); }
+        anim();
+    </script>
+</body>
+</html>
